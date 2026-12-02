@@ -477,7 +477,8 @@ public sealed partial class MainForm
     {
         string directory = McpCanvas.Text(args, "directory");
         if (!Path.IsPathFullyQualified(directory)) throw new ArgumentException("directory 必须是绝对路径。");
-        if (Directory.Exists(directory)) throw new IOException("输出目录已存在，请换一个新的绝对路径。");
+        if (Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any())
+            throw new IOException("输出目录已存在且不为空，请换一个新目录。");
         string baseName = args["base_name"] is null ? "frame" : McpCanvas.Text(args, "base_name");
         SyncCurrentFrame();
         var result = FrameSequenceExport.Save(directory, baseName, _frames, McpCanvas.Number(args, "scale", 1));

@@ -53,4 +53,38 @@ public class McpExportFormatTests
             Assert.True(File.Exists(Path.Combine(directory, "ghost-002.png")));
         });
     }
+
+    [Fact]
+    public void ExportFrameSequence_AllowsExistingEmptyDirectory()
+    {
+        using var dir = new TempDir();
+        string directory = Path.Combine(dir.Path, "empty-seq");
+        Directory.CreateDirectory(directory);
+        UiTestSupport.RunInSta(() =>
+        {
+            using var form = new MainForm(4, 4);
+            form.CreateControl();
+
+            var data = Data(Call(form, "export_frames", new { directory, base_name = "frame", scale = 1 }));
+
+            Assert.Equal(1, data["frameCount"]!.GetValue<int>());
+            Assert.True(File.Exists(Path.Combine(directory, "frame-001.png")));
+        });
+    }
+
+    [Fact]
+    public void OutputPaths_SvgUsesPngDirectory()
+    {
+        using var dir = new TempDir();
+        string? previous = Environment.GetEnvironmentVariable(AppPaths.OutputDirEnv);
+        try
+        {
+            Environment.SetEnvironmentVariable(AppPaths.OutputDirEnv, dir.Path);
+            Assert.Equal(Path.Combine(dir.Path, "PNG"), OutputPaths.DirectoryPath(".svg"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(AppPaths.OutputDirEnv, previous);
+        }
+    }
 }

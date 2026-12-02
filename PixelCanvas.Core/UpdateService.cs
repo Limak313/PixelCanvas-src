@@ -137,7 +137,7 @@ internal static class UpdateReleaseParser
 /// <summary>检查 GitHub 最新正式 Release，并把安装包下载到本地更新目录。</summary>
 internal sealed class UpdateService
 {
-    internal const string DefaultRepository = "Limak313/PixelCanvas-src";
+    internal const string DefaultRepository = "Limak313/PixelCanvas-pb";
     private readonly HttpClient _http;
     private readonly string _repository;
     private readonly string _currentVersion;

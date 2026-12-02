@@ -2,6 +2,27 @@
 
 本项目遵循语义化版本；版本号由根目录 `Directory.Build.props` 集中管理，桌面程序、MCP 服务与插件清单对齐同一版本。
 
+## [1.1.0] - 2026-12-02
+
+### 新增
+- 正式迁移至公开仓库 `Limak313/PixelCanvas-pb`，补齐英文说明 `README.en.md`、开源治理文档（`CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`）与 GitHub Issue/PR 模板。
+- 发布流水线新增标签与版本号一致性检查、安装包静默安装/卸载门禁验收（`installer/verify-installer.ps1`）以及覆盖全部资产的 `SHA256SUMS.txt`。
+- 更新弹窗支持“已是最新版本”模式：在最新版本下点击状态栏“检查更新”也可直接开关自动检查、打开 Releases 页面与崩溃报告目录。
+
+### 变更
+- 更新源、安装包元数据与文档链接切换至 `Limak313/PixelCanvas-pb`。
+- 根目录脚本与目录规范化为英文路径：`scripts/`（`build-and-test.ps1`、`package-mcp.ps1`、`verify-mcp-package.ps1`）、`installer/`（`build-installer.ps1`、`verify-installer.ps1`、`new-dev-cert.ps1`）与 `deploy/`。
+- `pixelcanvas-plugin/` 改为纯源码模板目录，彻底移出 Git 追踪的 `.exe`/`.dll` 与冗余旧版本；由 `scripts/package-mcp.ps1` 在打包时自动注入版本号与 Release 二进制产出 `pixelcanvas-plugin-<version>.zip`。
+- `UpdateInstaller.VerifySigner` 接入 `WinVerifyTrust` 校验 PE Authenticode 签名完整性，阻止仅篡改内容但保留证书块的伪造包。
+
+### 修复
+- 修复 `CrashHandler` 在捕获非致命 `TaskScheduler.UnobservedTaskException` 后 `_handling` 锁未复位、导致后续致命崩溃被吞掉的问题。
+- 修复 `installer/build-installer.ps1` 覆盖临时清理列表且缺少 `try/finally`、导致 Base64 解码的临时 `.pfx` 私钥可能残留 `%TEMP%` 的问题。
+- 修复 `deploy/launch-canvas.cmd` 在无内置 `runtime\dotnet.exe` 的 Slim 精简包下强行覆盖 `DOTNET_ROOT` 导致无法找到系统运行时的问题。
+- 修复 `scripts/build-and-test.ps1` 遗漏 `PixelCanvas.Core.Tests` 的问题，以及 `.github/workflows/ci.yml` 上传 `.trx` 测试结果路径错误的问题。
+- 修复未传路径导出 `.svg` 时默认写入 `工程` 而非 `PNG` 目录的问题，以及 `canvas_export_frame_sequence` 拒绝已存在空目录的问题。
+- 清理个人本地路径残留与过时配置示例，同步插件 `.codex-plugin/plugin.json` 版本号。
+
 ## [1.0.47] - 2026-11-27
 
 ### 新增

@@ -13,7 +13,25 @@ public class UpdateInstallerTests
         string? old = Environment.GetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv);
         try
         {
-            Environment.SetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv, "46DBE0CC49F653E461A42223697F697B150E58E6");
+            Environment.SetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv, "0123456789ABCDEF0123456789ABCDEF01234567");
+            Assert.Throws<UpdateException>(() => UpdateInstaller.VerifySigner(file));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv, old);
+        }
+    }
+
+    [Fact]
+    public void VerifySigner_InvalidThumbprintFormatRejected()
+    {
+        using var dir = new TempDir();
+        string file = dir.File("unsigned-setup.exe");
+        File.WriteAllText(file, "not an installer");
+        string? old = Environment.GetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv);
+        try
+        {
+            Environment.SetEnvironmentVariable(UpdateInstaller.SignerThumbprintEnv, "BAD-THUMBPRINT");
             Assert.Throws<UpdateException>(() => UpdateInstaller.VerifySigner(file));
         }
         finally

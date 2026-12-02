@@ -35,34 +35,41 @@ internal static class CrashHandler
     internal static CrashReportPaths? Handle(Exception exception, string source, bool terminate, bool showDialog = true)
     {
         if (Interlocked.Exchange(ref _handling, 1) != 0) return null;
-
-        CrashReport report = CrashReport.Create(exception, source, terminate);
-        CrashReportPaths? paths = null;
-        string failure = "";
         try
         {
-            paths = CrashReportStore.Save(AppPaths.CrashReportRoot, report);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            failure = ex.Message;
-        }
-
-        TryUpload(report);
-
-        if (showDialog)
-        {
-            string message = BuildMessage(exception, paths, failure);
+            CrashReport report = CrashReport.Create(exception, source, terminate);
+            CrashReportPaths? paths = null;
+            string failure = "";
             try
             {
-                var result = MessageBox.Show(message, "PixelCanvas 遇到错误", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
-                if (result == DialogResult.Yes) OpenCrashReportFolder();
+                paths = CrashReportStore.Save(AppPaths.CrashReportRoot, report);
             }
-            catch { /* 崩溃处理里不再制造新的崩溃 */ }
-        }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                failure = ex.Message;
+            }
 
-        if (terminate) Environment.Exit(1);
-        return paths;
+            TryUpload(report);
+
+            if (showDialog)
+            {
+                string message = BuildMessage(exception, paths, failure);
+                try
+                {
+                    var result = MessageBox.Show(message, "PixelCanvas 遇到错误", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+                    if (result == DialogResult.Yes) OpenCrashReportFolder();
+                }
+                catch { /* 崩溃处理里不再制造新的崩溃 */ }
+            }
+
+            if (terminate) Environment.Exit(1);
+            return paths;
+        }
+        finally
+        {
+            // 仅非终止异常（如 UnobservedTaskException）释放锁，避免吞掉后续致命崩溃。
+            if (!terminate) Interlocked.Exchange(ref _handling, 0);
+        }
     }
 
     private static string BuildMessage(Exception exception, CrashReportPaths? paths, string failure)

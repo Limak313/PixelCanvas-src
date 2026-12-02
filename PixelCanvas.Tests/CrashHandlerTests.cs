@@ -22,4 +22,33 @@ public class CrashHandlerTests
             try { File.Delete(paths.TextPath); } catch { }
         }
     }
+
+    [Fact]
+    public void Handle_ResetsLockAfterNonTerminatingException()
+    {
+        var first = CrashHandler.Handle(new InvalidOperationException("first-bg"),
+            "CrashHandlerTests", terminate: false, showDialog: false);
+        var second = CrashHandler.Handle(new InvalidOperationException("second-bg"),
+            "CrashHandlerTests", terminate: false, showDialog: false);
+        try
+        {
+            Assert.NotNull(first);
+            Assert.NotNull(second);
+            Assert.NotEqual(first!.TextPath, second!.TextPath);
+            Assert.Contains("second-bg", File.ReadAllText(second.TextPath));
+        }
+        finally
+        {
+            if (first is not null)
+            {
+                try { File.Delete(first.JsonPath); } catch { }
+                try { File.Delete(first.TextPath); } catch { }
+            }
+            if (second is not null)
+            {
+                try { File.Delete(second.JsonPath); } catch { }
+                try { File.Delete(second.TextPath); } catch { }
+            }
+        }
+    }
 }

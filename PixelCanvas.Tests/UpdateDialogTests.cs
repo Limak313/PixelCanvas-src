@@ -6,20 +6,20 @@ namespace PixelCanvas.Tests;
 public class UpdateDialogTests
 {
     private static UpdateInfo Info() => new UpdateInfo(
-        "1.0.47",
-        "v1.0.47",
-        new Uri("https://github.com/Limak313/PixelCanvas-src/releases/tag/v1.0.47"),
+        "1.1.0",
+        "v1.1.0",
+        new Uri("https://github.com/Limak313/PixelCanvas-pb/releases/tag/v1.1.0"),
         "更新说明",
         new UpdateAsset(
-            "PixelCanvas-1.0.47-win-x64-setup.exe",
-            new Uri("https://example.test/PixelCanvas-1.0.47-win-x64-setup.exe"),
-            new Uri("https://example.test/PixelCanvas-1.0.47-win-x64-setup.exe.sha256"),
+            "PixelCanvas-1.1.0-win-x64-setup.exe",
+            new Uri("https://example.test/PixelCanvas-1.1.0-win-x64-setup.exe"),
+            new Uri("https://example.test/PixelCanvas-1.1.0-win-x64-setup.exe.sha256"),
             59538481));
 
     [Fact]
     public void Dialog_ReflectsAutoCheckAndOffersInstall()
     {
-        using var dialog = new UpdateDialog(Info(), "1.0.46", autoCheck: false);
+        using var dialog = new UpdateDialog(Info(), "1.0.47", autoCheck: false);
         dialog.CreateControl();
         Assert.False(dialog.AutoCheck);
         Assert.NotNull(FindButton(dialog, "下载并安装"));
@@ -29,9 +29,19 @@ public class UpdateDialogTests
     [Fact]
     public void Dialog_CanPreserveAutoCheckEnabled()
     {
-        using var dialog = new UpdateDialog(Info(), "1.0.46", autoCheck: true);
+        using var dialog = new UpdateDialog(Info(), "1.0.47", autoCheck: true);
         dialog.CreateControl();
         Assert.True(dialog.AutoCheck);
+    }
+
+    [Fact]
+    public void Dialog_UpToDateModeAllowsSettingsWithoutInstallButton()
+    {
+        using var dialog = new UpdateDialog(null, "1.1.0", autoCheck: true);
+        dialog.CreateControl();
+        Assert.True(dialog.AutoCheck);
+        Assert.Null(FindButton(dialog, "下载并安装"));
+        Assert.NotNull(FindButton(dialog, "关闭"));
     }
 
     private static Button? FindButton(Control parent, string text)

@@ -1,10 +1,10 @@
 name: CI
 
-# 持续集成门禁：Windows 全量构建与测试，另加 Linux 核心构建，确认 Core/MCP 不依赖 Windows。
-# 桌面与实时画布宿主仍为 net10.0-windows + WinForms；Core 与 MCP 为 net10.0。
-# 无头门禁用 --filter "Category!=InteractiveUI" 排除真实消息泵用例；
-# ui-probe 以非阻塞方式在 windows-latest 连跑 20 次，先测量该组在托管 runner 上的稳定性。
-# 探针全绿之前不把 InteractiveUI 设成 PR 阻塞门禁。
+# Continuous Integration gate:
+# - Windows: full build (-warnaserror), formatting check, headless Core + Windows tests, coverage floor,
+#   arm64 cross-bundle check, and Agent plugin staging check.
+# - Windows ui-probe (non-blocking): 20x InteractiveUI stability probe.
+# - Linux: cross-platform Core + MCP build, Core tests, and Python MCP stdio smoke test.
 
 on:
   push:
@@ -49,7 +49,7 @@ jobs:
       - name: Release build (warnings as errors)
         run: dotnet build PixelCanvas.slnx -c Release --no-restore --nologo -warnaserror
 
-      - name: Run headless tests (UI group excluded, coverage on)
+      - name: Run headless tests (Core + Windows, coverage on)
         run: >-
           dotnet test PixelCanvas.slnx
           -c Release --no-build --nologo
@@ -58,9 +58,13 @@ jobs:
           --results-directory coverage
           --logger "trx;LogFileName=pixelcanvas-tests.trx"
 
+      - name: Verify Agent plugin packaging
+        shell: pwsh
+        run: .\scripts\package-mcp.ps1 -PluginOnly
+
       - name: Cross-build Windows arm64 self-contained bundle
         shell: pwsh
-        run: .\打包本地MCP.ps1 -Mode Bundle -Rid win-arm64 -NoPlugin
+        run: .\scripts\package-mcp.ps1 -Mode Bundle -Rid win-arm64 -NoPlugin
 
       - name: Build coverage report
         if: always()
@@ -74,13 +78,13 @@ jobs:
         run: |
           $merged = Join-Path coverage 'report/Cobertura.xml'
           $xmlFile = if (Test-Path $merged) { Get-Item $merged } else { Get-ChildItem coverage -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1 }
-          if (-not $xmlFile) { throw '没有生成覆盖率报告，无法校验下限。' }
+          if (-not $xmlFile) { throw 'No coverage report generated; cannot enforce coverage floor.' }
           [xml]$cov = Get-Content -LiteralPath $xmlFile.FullName
           $line = [double]$cov.coverage.'line-rate'
           $branch = [double]$cov.coverage.'branch-rate'
-          Write-Host ("覆盖率：行 {0:N1}%，分支 {1:N1}%" -f ($line * 100), ($branch * 100))
-          if ($line -lt 0.55) { throw "行覆盖率低于 55% 下限：$([math]::Round($line * 100, 1))%" }
-          if ($branch -lt 0.38) { throw "分支覆盖率低于 38% 下限：$([math]::Round($branch * 100, 1))%" }
+          Write-Host ("Coverage: lines {0:N1}%, branches {1:N1}%" -f ($line * 100), ($branch * 100))
+          if ($line -lt 0.55) { throw "Line coverage below 55% floor: $([math]::Round($line * 100, 1))%" }
+          if ($branch -lt 0.38) { throw "Branch coverage below 38% floor: $([math]::Round($branch * 100, 1))%" }
 
       - name: Upload coverage report
         if: always()
@@ -95,7 +99,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: PixelCanvas.Tests/TestResults/*.trx
+          path: coverage/**/*.trx
           retention-days: 14
 
       - name: Upload Release build artifacts
@@ -182,5 +186,5 @@ jobs:
 
       - name: MCP stdio smoke (file tools + PNG export)
         run: >-
-          python .github/mcp-smoke.py
+          python3 .github/mcp-smoke.py
           PixelCanvas.Mcp/bin/Release/net10.0/PixelCanvas.Mcp.dll

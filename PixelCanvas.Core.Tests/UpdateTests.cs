@@ -43,7 +43,7 @@ public class UpdateVersionTests
 
 public class UpdateReleaseParserTests
 {
-    private const string Page = "https://github.com/Limak313/PixelCanvas-src/releases/tag/v1.0.47";
+    private const string Page = "https://github.com/Limak313/PixelCanvas-pb/releases/tag/v1.1.0";
 
     private static string ReleaseJson(string tag = "v1.0.47", bool draft = false, bool prerelease = false,
         string assetVersion = "1.0.47", bool includeChecksum = true, string checksumUrl = "https://example.test/setup.sha256")
@@ -134,7 +134,7 @@ public class UpdateServiceTests
     public async Task CheckAsync_ParsesLatestRelease()
     {
         var handler = new FakeHttpHandler();
-        string api = "https://api.github.com/repos/Limak313/PixelCanvas-src/releases/latest";
+        string api = "https://api.github.com/repos/Limak313/PixelCanvas-pb/releases/latest";
         handler.MapText(api, ReleaseForService());
         var service = new UpdateService(new HttpClient(handler), currentVersion: "1.0.46", architecture: "x64");
         var info = await service.CheckAsync();
@@ -154,7 +154,7 @@ public class UpdateServiceTests
     public async Task CheckAsync_ReportsRateLimit()
     {
         var handler = new FakeHttpHandler();
-        string api = "https://api.github.com/repos/Limak313/PixelCanvas-src/releases/latest";
+        string api = "https://api.github.com/repos/Limak313/PixelCanvas-pb/releases/latest";
         handler.Map(api, _ => new HttpResponseMessage(HttpStatusCode.Forbidden));
         var service = new UpdateService(new HttpClient(handler), currentVersion: "1.0.46", architecture: "x64");
         var error = await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync());
@@ -209,7 +209,7 @@ public class UpdateServiceTests
     private static string ReleaseForService() => $$"""
     {
       "tag_name": "v1.0.47",
-      "html_url": "https://github.com/Limak313/PixelCanvas-src/releases/tag/v1.0.47",
+      "html_url": "https://github.com/Limak313/PixelCanvas-pb/releases/tag/v1.0.47",
       "body": "notes",
       "draft": false,
       "prerelease": false,

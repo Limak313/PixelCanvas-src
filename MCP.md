@@ -6,7 +6,7 @@ PixelCanvas 提供本地标准输入 / 输出（stdio）MCP 服务。连接正�
 
 ## 启动
 
-使用独立部署包时，运行包内 `生成客户端配置.ps1`，将生成的 `mcp-config.json` 中 `pixelcanvas` 服务合并到客户端配置。命令为包内 `server\PixelCanvas.Mcp.exe` 的绝对路径；自包含包与精简包结构相同，区别是前者两个 exe 各自携带 .NET 运行时。客户端负责启动和停止 MCP 服务，不需要长期打开终端。其他客户端的配置位置和具体格式以其自身说明为准。
+使用独立部署包时，运行包内 `generate-mcp-config.ps1`，将生成的 `mcp-config.json` 中 `pixelcanvas` 服务合并到客户端配置。命令为包内 `server\PixelCanvas.Mcp.exe` 的绝对路径；自包含包与精简包结构相同，区别是前者两个 exe 各自携带 .NET 运行时。客户端负责启动和停止 MCP 服务，不需要长期打开终端。其他客户端的配置位置和具体格式以其自身说明为准。
 
 Codex 桌面插件使用其自身的插件管理方式；独立部署包与 Codex 插件可以并存。部署包要求 Windows x64 或 Windows arm64 桌面会话，不提供网络服务；请选择与系统架构一致的包。
 
@@ -30,7 +30,7 @@ Windows 下提供完整 8 个分组工具。Linux/macOS 没有实时画布宿主
 
 自动恢复提示等待用户处理时，启动结果会返回 `ready: false` 和 `status: recovery_pending`；此时请先在画布窗口选择是否恢复。工程打开或上次保存后若被其他程序修改、替换或删除，保存会拒绝覆盖；可使用 `canvas_save_copy` 另存新文件。
 
-可通过包内 `启动画布.cmd` 或 MCP `open_canvas` 启动画布，再调用 `list_canvases`。只有一个窗口时可以省略 `process_id`；多个窗口时必须指定目标进程 ID。旧版本窗口不一定支持所有接口。
+可通过包内 `launch-canvas.cmd` 或 MCP `open_canvas` 启动画布，再调用 `list_canvases`。只有一个窗口时可以省略 `process_id`；多个窗口时必须指定目标进程 ID。旧版本窗口不一定支持所有接口。
 
 - `canvas_info`、`canvas_read_pixels`：读取尺寸、图层和矩形区域；图层索引从底层 0 开始。
 - `canvas_reference_info`、`canvas_reference_image`：读取窗口中已加载参考图的信息和 PNG 预览，预览最长边最多 512 像素，不修改画布；参考图不会保存在工程中。

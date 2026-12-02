@@ -6,7 +6,9 @@ internal static class OutputPaths
     {
         string path = AppPaths.OutputRoot;
         string subfolder = extension.Equals(".pxproj", StringComparison.OrdinalIgnoreCase) ? "工程"
-            : animation ? "动画" : extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ? "PNG" : "工程";
+            : animation ? "动画"
+            : extension.Equals(".png", StringComparison.OrdinalIgnoreCase) || extension.Equals(".svg", StringComparison.OrdinalIgnoreCase) ? "PNG"
+            : "工程";
         string directory = Path.Combine(path, subfolder);
         Directory.CreateDirectory(directory);
         return directory;

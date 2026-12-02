@@ -43,13 +43,7 @@ public sealed partial class MainForm
             UpdateInfo? info = await _updateService.CheckAsync();
             MarkUpdateChecked();
             if (IsDisposed || Disposing) return;
-            if (info is null)
-            {
-                if (manual)
-                    MessageBox.Show(this, $"当前已是最新版本（{_updateService.CurrentVersion}）。", "软件更新",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            if (info is null && !manual) return;
 
             using var dialog = new UpdateDialog(info, _updateService.CurrentVersion, _updatePreferences.AutoCheck);
             var choice = dialog.ShowDialog(this);
@@ -58,7 +52,7 @@ public sealed partial class MainForm
                 _updatePreferences = _updatePreferences with { AutoCheck = dialog.AutoCheck };
                 SaveUpdatePreferences();
             }
-            if (choice == DialogResult.OK) await DownloadAndInstallAsync(info);
+            if (info is not null && choice == DialogResult.OK) await DownloadAndInstallAsync(info);
         }
         catch (UpdateException ex)
         {
